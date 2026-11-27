@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    /* Lets the browser animate the flashlight's position */
+    @property --x {
+      syntax: '<percentage>';
+      inherits: true;
+      initial-value: -20%;
+    }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      background: black;
+      overflow: hidden;
+    }
+
+    .scene {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      animation: move 10s ease-in-out 1s infinite;
+    }
+
+    /* The text: only visible inside the flashlight circle */
+    .lit {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: Arial, sans-serif;
+      font-size: 6rem;
+      font-weight: bold;
+      color: rgb(153, 0, 255);
+      -webkit-text-stroke: 1px #66007a;
+      text-shadow: 0 0 15px #9900ff;
+      -webkit-mask-image: radial-gradient(circle 160px at var(--x) 50%, #000 0%, transparent 100%);
+      mask-image: radial-gradient(circle 160px at var(--x) 50%, #000 0%, transparent 100%);
+    }
+
+    /* The soft glow of the flashlight itself */
+    .beam {
+      position: absolute;
+      inset: 5;
+      background: radial-gradient(circle 300px at var(--x) 50%, rgba(255, 255, 255, 0.452), transparent 100%);
+    }
+
+    @keyframes move {
+      from { --x: -20%; }
+      to   { --x: 130%; }
+    }
+
+    /* ===== Raining hearts (only visible inside the light) ===== */
+    .hearts {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      -webkit-mask-image: radial-gradient(circle 220px at var(--x) 50%, #000 0%, transparent 100%);
+      mask-image: radial-gradient(circle 220px at var(--x) 50%, #000 0%, transparent 100%);
+    }
+
+    .heart {
+      position: absolute;
+      top: -10vh;
+      color: #9900ff;
+      text-shadow: 0 0 8px hsl(281, 100%, 50%), 0 0 20px hwb(286 0% 13%);
+      animation-name: fall;
+      animation-timing-function: linear;
+      animation-fill-mode: forwards;
+    }
+
+    @keyframes fall {
+      from { transform: translateY(0) rotate(0deg); opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 1; }
+      to   { transform: translateY(120vh) rotate(30deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="scene">
+    <div class="hearts" id="hearts"></div>
+
+    <div class="lit">I LOVE YOU</div>
+    <div class="beam"></div>
+  </div>
+
+  <script>
+    const container = document.getElementById("hearts");
+
+    function makeHeart() {
+      const heart = document.createElement("div");
+      heart.className = "heart";
+      heart.textContent = "♥";
+
+      heart.style.left = Math.random() * 100 + "vw";
+      heart.style.fontSize = 14 + Math.random() * 30 + "px";
+      heart.style.animationDuration = 1.2 + Math.random() * 1.3 + "s"; // CHANGED: much faster fall
+
+      container.appendChild(heart);
+
+      setTimeout(() => heart.remove(), 2800); // CHANGED: remove sooner
+    }
+
+    setInterval(makeHeart, 50); // CHANGED: many more hearts
+  </script>
+</body>
+</html>
